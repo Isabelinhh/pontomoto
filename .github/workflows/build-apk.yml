@@ -10,13 +10,13 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Baixar codigo
+      - name: Checkout do código
         uses: actions/checkout@v4
 
       - name: Configurar Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: '20'
 
       - name: Configurar Java 21
         uses: actions/setup-java@v4
@@ -24,25 +24,23 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: Configurar Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Instalar dependencias e gerar build Web
-        env:
-          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+      - name: Instalar dependências e gerar build web
         run: |
           npm install
           npm run build
+
+      - name: Sincronizar Capacitor Android
+        run: |
           npx cap sync android
 
-      - name: Compilar APK Debug
+      - name: Aceitar licenças SDK e compilar APK Debug
         run: |
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
 
-      - name: Disponibilizar APK para download
+      - name: Publicar APK como Artifact
         uses: actions/upload-artifact@v4
         with:
           name: pontomoto-entregas-debug
