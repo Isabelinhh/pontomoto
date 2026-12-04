@@ -72,7 +72,7 @@ export default function App() {
       })
       setFoto(image.dataUrl)
       setStatusMsg(null)
-    } catch (err) {
+    } catch {
       setStatusMsg({ tipo: 'erro', texto: 'Câmera cancelada ou indisponível neste dispositivo.' })
     }
   }
@@ -86,7 +86,7 @@ export default function App() {
         lat: pos.coords.latitude,
         lng: pos.coords.longitude
       })
-    } catch (err) {
+    } catch {
       setStatusMsg({ tipo: 'erro', texto: 'Ative o GPS e permita o acesso à localização.' })
     } finally {
       setLoadingGps(false)
@@ -134,7 +134,7 @@ export default function App() {
       setFoto(null)
       setCoords(null)
       setStatusMsg({ tipo: 'sucesso', texto: `Entrega ${novoRegistro.id} registrada com sucesso!` })
-    } catch (err) {
+    } catch {
       setHistorico([novoRegistro, ...historico])
       setStatusMsg({
         tipo: 'sucesso',
