@@ -1,4 +1,3 @@
-
 name: Build APK PontoMoto
 
 on:
@@ -34,14 +33,26 @@ jobs:
         run: |
           npx cap sync android
 
-      - name: Configurar plugin Kotlin no Android Gradle
+      - name: Injetar plugin Kotlin no Gradle raiz
         run: |
-          if ! grep -q "kotlin-gradle-plugin" android/build.gradle; then
-            sed -i 's/dependencies {/dependencies {\n        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:2.1.0"/' android/build.gradle
-          fi
-          if ! grep -q "kotlin-android" android/app/build.gradle; then
-            sed -i 's/apply plugin: '\''com.android.application'\''/apply plugin: '\''com.android.application'\''\napply plugin: '\''kotlin-android'\''/' android/app/build.gradle
-          fi
+          node -e '
+            const fs = require("fs");
+            let file = "android/build.gradle";
+            let content = fs.readFileSync(file, "utf8");
+            if (!content.includes("kotlin-gradle-plugin")) {
+              if (content.includes("buildscript {")) {
+                content = content.replace(
+                  /dependencies\s*\{/,
+                  "dependencies {\n        classpath \"org.jetbrains.kotlin:kotlin-gradle-plugin:2.1.0\""
+                );
+              } else {
+                content = "buildscript {\n    repositories {\n        google()\n        mavenCentral()\n    }\n    dependencies {\n        classpath \"org.jetbrains.kotlin:kotlin-gradle-plugin:2.1.0\"\n    }\n}\n\n" + content;
+              }
+              fs.writeFileSync(file, content);
+            }
+            console.log("=== android/build.gradle atualizado ===");
+            console.log(fs.readFileSync(file, "utf8"));
+          '
 
       - name: Aceitar licenças SDK e compilar APK Debug
         run: |
