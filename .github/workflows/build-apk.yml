@@ -24,16 +24,19 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
+      - name: Configurar Android SDK
+        uses: android-actions/setup-android@v3
+
       - name: Instalar dependencias e gerar build Web
         env:
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
         run: |
-          npm ci
+          npm install
           npm run build
           npx cap sync android
 
-      - name: Dar permissao ao Gradle e compilar APK
+      - name: Compilar APK Debug
         run: |
           cd android
           chmod +x gradlew
