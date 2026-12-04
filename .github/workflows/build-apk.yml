@@ -1,4 +1,4 @@
-﻿name: Build APK PontoMoto
+name: Build APK PontoMoto
 
 on:
   push:
