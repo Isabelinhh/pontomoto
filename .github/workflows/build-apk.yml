@@ -1,3 +1,4 @@
+
 name: Build APK PontoMoto
 
 on:
@@ -32,6 +33,15 @@ jobs:
       - name: Sincronizar Capacitor Android
         run: |
           npx cap sync android
+
+      - name: Configurar plugin Kotlin no Android Gradle
+        run: |
+          if ! grep -q "kotlin-gradle-plugin" android/build.gradle; then
+            sed -i 's/dependencies {/dependencies {\n        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:2.1.0"/' android/build.gradle
+          fi
+          if ! grep -q "kotlin-android" android/app/build.gradle; then
+            sed -i 's/apply plugin: '\''com.android.application'\''/apply plugin: '\''com.android.application'\''\napply plugin: '\''kotlin-android'\''/' android/app/build.gradle
+          fi
 
       - name: Aceitar licenças SDK e compilar APK Debug
         run: |
